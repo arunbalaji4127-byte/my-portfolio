@@ -93,6 +93,24 @@ const grid = document.querySelector("#certificateGrid");
 const message = document.querySelector("#formMessage");
 const DB_NAME = "ArunbalajiPortfolioDB";
 const STORE = "certificates";
+const REMOVED_CERTIFICATES_KEY = "ArunbalajiRemovedCertificates";
+
+function getRemovedCertificates() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(REMOVED_CERTIFICATES_KEY) || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveRemovedCertificates(ids) {
+  localStorage.setItem(REMOVED_CERTIFICATES_KEY, JSON.stringify([...ids]));
+}
+
+const removedCertificates = getRemovedCertificates();
+document.querySelectorAll("[data-certificate-id]").forEach(card => {
+  if (removedCertificates.has(card.dataset.certificateId)) card.remove();
+});
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -156,6 +174,16 @@ function closeDialog() { dialog.close(); }
 document.querySelector("#closeCertificateForm").addEventListener("click", closeDialog);
 document.querySelector("#cancelCertificate").addEventListener("click", closeDialog);
 dialog.addEventListener("click", e => { if (e.target === dialog) closeDialog(); });
+
+document.querySelectorAll("[data-remove-certificate]").forEach(button => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.removeCertificate;
+    if (!window.confirm("Remove this certificate from the portfolio?")) return;
+    removedCertificates.add(id);
+    saveRemovedCertificates(removedCertificates);
+    button.closest("[data-certificate-id]").remove();
+  });
+});
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
